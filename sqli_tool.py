@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # غزغز - SQLi Tool All-in-One
 # أداة شاملة للبحث عن أهداف مصابة بثغرات SQL Injection، مسحها، واستغلالها
+# متوافقة مع Pydroid 3 (تفاعلية إذا لم توجد وسيطات سطر الأوامر)
 
 import requests
 import urllib.parse
@@ -19,7 +20,7 @@ class GoogleDorker:
         self.timeout = timeout
         self.session = requests.Session()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
         })
 
     def search(self, dork, pages=1):
@@ -66,7 +67,7 @@ class SQLiScanner:
         self.threads = threads
         self.session = requests.Session()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
         })
         self.vulnerable = []
 
@@ -191,7 +192,7 @@ class SQLiExploiter:
         self.timeout = timeout
         self.session = requests.Session()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
         })
 
     def get_column_count(self, url, param, max_cols=20):
@@ -305,13 +306,17 @@ class Reporter:
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("الاستخدام: python3 sqli_tool.py <دورك البحث> [عدد الصفحات]")
-        print("مثال: python3 sqli_tool.py \"inurl:id=\" 2")
-        sys.exit(1)
-
-    dork = sys.argv[1]
-    pages = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+    # دعم Pydroid 3: إذا لم توجد وسيطات، اطلب من المستخدم تفاعلياً
+    if len(sys.argv) >= 2:
+        dork = sys.argv[1]
+        pages = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+    else:
+        print("--- غزغز - SQLi Tool All-in-One ---")
+        dork = input("أدخل دورك البحث (مثال: inurl:id=): ").strip()
+        if not dork:
+            dork = "inurl:id="
+        pages_input = input("عدد الصفحات (افتراضي 1): ").strip()
+        pages = int(pages_input) if pages_input.isdigit() else 1
 
     reporter = Reporter()
     dorker = GoogleDorker()
